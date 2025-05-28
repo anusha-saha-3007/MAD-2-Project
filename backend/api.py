@@ -10,10 +10,18 @@ from models import (
     Submission,
 )
 from flask_restx import Api, Resource, fields
+from flask import request
+from datetime import date
+
 
 api = Api(version='1.0', title='My API',
           description='Quiz Master API',
           doc='/docs')
+
+
+class ISODateFormat(fields.Raw):
+    def format(self, value):
+        return value.strftime('%Y-%m-%d')
 
 
 # Define the API model for User
@@ -62,7 +70,11 @@ chapter_model_with_id = api.inherit('ChapterWithId', chapter_model, {
 quiz_model = api.model('Quiz', {
     'title': fields.String(required=True, description='The title of the quiz'),
     'description': fields.String(description='The description of the quiz'),
-    'date_of_quiz': fields.DateTime(
+    'chapter_id': fields.Integer(
+                required=True,
+                description='The ID of the chapter this quiz belongs to'
+    ),
+    'date_of_quiz': ISODateFormat(
                 required=True,
                 description='The date of the quiz'
     ),
@@ -76,7 +88,12 @@ quiz_model_with_id = api.inherit('QuizWithId', quiz_model, {
     'id': fields.Integer(
         readOnly=True,
         description='The unique identifier of a quiz'
-    )
+    ),
+    'chapter_id': fields.Integer(
+        required=True,
+        description='The ID of the chapter this quiz belongs to'
+    ),
+
 })
 
 # Define the API model for Question
@@ -89,17 +106,13 @@ question_model = api.model('Question', {
         required=True,
         description='The statement of the question'
     ),
-    'answer': fields.String(
-        required=True,
-        description='The answer to the question'
-    )
 })
 
 question_model_with_id = api.inherit('QuestionWithId', question_model, {
     'id': fields.Integer(
         readOnly=True,
         description='The unique identifier of a question'
-    )
+    ),
 })
 # Define the API model for Attempt
 attempt_model = api.model('Attempt', {
@@ -273,21 +286,21 @@ submission_with_option_model = api.inherit(
     }
 )
 
-ns_quiz = api.namespace('users', description='User operations')
+ns_user = api.namespace('users', description='User operations')
 
 
-@ns_quiz.route('/')
+@ns_user.route('/')
 class UserList(Resource):
-    @ns_quiz.doc('list_users')
-    @ns_quiz.marshal_list_with(user_model_with_id)
+    @ns_user.doc('list_users')
+    @ns_user.marshal_list_with(user_model_with_id)
     def get(self):
         """List all users"""
         users = User.query.all()
         return users
 
-    @ns_quiz.doc('create_user')
-    @ns_quiz.expect(user_model)
-    @ns_quiz.marshal_with(user_model_with_id, code=201)
+    @ns_user.doc('create_user')
+    @ns_user.expect(user_model)
+    @ns_user.marshal_with(user_model_with_id, code=201)
     def post(self):
         """Create a new user"""
         data = api.payload
@@ -302,18 +315,18 @@ class UserList(Resource):
         return new_user, 201
 
 
-@ns_quiz.route('/<int:id>')
-@ns_quiz.response(404, 'User not found')
-@ns_quiz.param('id', 'The user identifier')
+@ns_user.route('/<int:id>')
+@ns_user.response(404, 'User not found')
+@ns_user.param('id', 'The user identifier')
 class UserResource(Resource):
-    @ns_quiz.doc('get_user')
-    @ns_quiz.marshal_with(user_model_with_id)
+    @ns_user.doc('get_user')
+    @ns_user.marshal_with(user_model_with_id)
     def get(self, id):
         """Fetch a user given its identifier"""
         user = User.query.get_or_404(id)
         return user
 
-    @ns_quiz.doc('delete_user')
+    @ns_user.doc('delete_user')
     def delete(self, id):
         """Delete a user given its identifier"""
         user = User.query.get_or_404(id)
@@ -321,9 +334,9 @@ class UserResource(Resource):
         db.session.commit()
         return '', 204
 
-    @ns_quiz.doc('update_user')
-    @ns_quiz.expect(user_model)
-    @ns_quiz.marshal_with(user_model_with_id)
+    @ns_user.doc('update_user')
+    @ns_user.expect(user_model)
+    @ns_user.marshal_with(user_model_with_id)
     def put(self, id):
         """Update a user given its identifier"""
         data = api.payload
@@ -463,9 +476,11 @@ class QuizList(Resource):
     @ns_quiz.doc('list_quizzes')
     @ns_quiz.marshal_list_with(quiz_model_with_id)
     def get(self):
-        """List all quizzes"""
-        quizzes = Quiz.query.all()
-        return quizzes
+        chapter_id = request.args.get('chapter_id', type=int)
+        if chapter_id:
+            """List all quizzes for a specific chapter"""
+            return Quiz.query.filter_by(chapter_id=chapter_id).all()
+        return Quiz.query.all()
 
     @ns_quiz.doc('create_quiz')
     @ns_quiz.expect(quiz_model)
@@ -473,11 +488,13 @@ class QuizList(Resource):
     def post(self):
         """Create a new quiz"""
         data = api.payload
+        quiz_date = date.fromisoformat(data['date_of_quiz'])
         new_quiz = Quiz(
             title=data['title'],
             description=data.get('description'),
-            date_of_quiz=data['date_of_quiz'],
-            duration=data['duration']
+            date_of_quiz=quiz_date,
+            duration=data['duration'],
+            chapter_id=data['chapter_id']
         )
         db.session.add(new_quiz)
         db.session.commit()
@@ -509,10 +526,12 @@ class QuizResource(Resource):
     def put(self, id):
         """Update a quiz given its identifier"""
         data = api.payload
+
+        quiz_date = date.fromisoformat(data['date_of_quiz'])
         quiz = Quiz.query.get_or_404(id)
         quiz.title = data['title']
         quiz.description = data.get('description')
-        quiz.date_of_quiz = data['date_of_quiz']
+        quiz.date_of_quiz = quiz_date
         quiz.duration = data['duration']
         db.session.commit()
         return quiz
@@ -527,6 +546,11 @@ class QuestionList(Resource):
     @ns_question.marshal_list_with(question_model_with_id)
     def get(self):
         """List all questions"""
+        quiz_id = request.args.get('quiz_id', type=int)
+        if quiz_id:
+            """List all questions for a specific quiz"""
+            return Question.query.filter_by(quiz_id=quiz_id).all()
+        # If no quiz_id is provided, return all questions
         questions = Question.query.all()
         return questions
 
@@ -539,7 +563,6 @@ class QuestionList(Resource):
         new_question = Question(
             quiz_id=data['quiz_id'],
             question_text=data['question_text'],
-            option=data['option']
         )
         db.session.add(new_question)
         db.session.commit()
@@ -574,7 +597,6 @@ class QuestionResource(Resource):
         question = Question.query.get_or_404(id)
         question.quiz_id = data['quiz_id']
         question.question_text = data['question_text']
-        question.option = data['option']
         db.session.commit()
         return question
 
@@ -721,4 +743,3 @@ class SubmissionResource(Resource):
         """Fetch a submission given its identifier"""
         submission = Submission.query.get_or_404(id)
         return submission
-

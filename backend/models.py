@@ -80,7 +80,7 @@ class Quiz(db.Model):
     chapter_id = db.Column(
         db.Integer, db.ForeignKey('chapter.id'), nullable=False
     )
-    date_of_quiz = db.Column(db.DateTime, nullable=False)
+    date_of_quiz = db.Column(db.Date, nullable=False)
     duration = db.Column(db.Integer, nullable=False)
     title = db.Column(db.String(80), nullable=False)
     description = db.Column(db.String(200), nullable=True)

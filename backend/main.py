@@ -3,6 +3,7 @@ from config import config
 from models import db
 from api import api
 
+
 app = None
 
 
