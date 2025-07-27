@@ -1,5 +1,5 @@
 import marshmallow as ma
-from .crud import generate_crud_routes
+from .crud import scaffold_admin_crud
 from models import Question, Option
 
 
@@ -23,7 +23,7 @@ class OptionQuerySchema(ma.Schema):
     question_id = ma.fields.Int()
 
 
-blp_option = generate_crud_routes(
+blp_option = scaffold_admin_crud(
     name='options',
     model=Option,
     schema=OptionSchema,

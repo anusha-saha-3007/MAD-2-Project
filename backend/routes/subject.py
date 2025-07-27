@@ -1,5 +1,5 @@
 import marshmallow as ma
-from .crud import generate_crud_routes
+from .crud import scaffold_admin_crud
 from .chapter import ChapterSchema
 from models import Subject
 
@@ -17,7 +17,7 @@ class SubjectQuerySchema(ma.Schema):
     description = ma.fields.String()
 
 
-blp_subject = generate_crud_routes(
+blp_subject = scaffold_admin_crud(
     name='subjects',
     model=Subject,
     schema=SubjectSchema,

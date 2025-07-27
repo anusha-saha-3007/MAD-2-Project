@@ -1,5 +1,5 @@
 import marshmallow as ma
-from .crud import generate_crud_routes
+from .crud import scaffold_admin_crud
 from models import Question, Quiz
 
 
@@ -22,7 +22,7 @@ class QuestionQuerySchema(ma.Schema):
     is_msq = ma.fields.Boolean()
 
 
-blp_question = generate_crud_routes(
+blp_question = scaffold_admin_crud(
     name='questions',
     model=Question,
     schema=QuestionSchema,

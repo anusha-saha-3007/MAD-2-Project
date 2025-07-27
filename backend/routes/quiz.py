@@ -1,5 +1,5 @@
 import marshmallow as ma
-from .crud import generate_crud_routes
+from .crud import scaffold_admin_crud
 from models import Chapter, Quiz
 
 
@@ -27,7 +27,7 @@ class QuizQuerySchema(ma.Schema):
     date = ma.fields.Date()
 
 
-blp_quiz = generate_crud_routes(
+blp_quiz = scaffold_admin_crud(
     name='quizzes',
     model=Quiz,
     schema=QuizSchema,

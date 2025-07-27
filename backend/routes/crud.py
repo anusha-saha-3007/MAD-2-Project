@@ -1,9 +1,11 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint, abort
+from decorators import role_required
+from models import Role
 from extensions import db
 
 
-def generate_crud_routes(
+def scaffold_admin_crud(
     name: str,
     model,
     schema,
@@ -20,6 +22,7 @@ def generate_crud_routes(
 
     @blp.route('/')
     class ListView(MethodView):
+        @role_required(Role.ADMIN)
         @blp.response(200, schema(many=True))
         @blp.arguments(query_schema, location='query') \
             if query_schema else (lambda f: f)
@@ -34,6 +37,7 @@ def generate_crud_routes(
                         query = query.filter(getattr(model, key) == value)
             return query.all()
 
+        @role_required(Role.ADMIN)
         @blp.arguments(schema)
         @blp.response(201, schema)
         def post(self, data):
@@ -44,6 +48,7 @@ def generate_crud_routes(
 
     @blp.route('/<int:item_id>')
     class DetailView(MethodView):
+        @role_required(Role.ADMIN)
         @blp.response(200, schema)
         def get(self, item_id):
             item = model.query.get(item_id)
@@ -51,6 +56,7 @@ def generate_crud_routes(
                 abort(404, message=f"{name.capitalize()} not found")
             return item
 
+        @role_required(Role.ADMIN)
         @blp.arguments(schema)
         @blp.response(200, schema)
         def put(self, data, item_id):
@@ -62,6 +68,7 @@ def generate_crud_routes(
             db.session.commit()
             return item
 
+        @role_required(Role.ADMIN)
         @blp.response(204)
         def delete(self, item_id):
             item = model.query.get(item_id)
