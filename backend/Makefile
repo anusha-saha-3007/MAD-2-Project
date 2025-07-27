@@ -1,8 +1,16 @@
+PHONY: run
+
 run:
-	uv run flask run
+	@uv run flask run
 
-lock:
-	uv lock
+db-init:
+	@uv run flask db init
 
-install:
-	uv sync
+db-migrate:
+	@uv run flask db migrate
+
+db-upgrade:
+	@uv run flask db upgrade
+
+documentation:
+	@uv run flask openapi write --format=json docs/openapi.json

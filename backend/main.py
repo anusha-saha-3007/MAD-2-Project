@@ -1,19 +1,24 @@
 from flask import Flask
+from extensions import db, migrate, api
 from config import config
-from models import db
-from api import api
-
-
-app = None
+from routes import register_routes
 
 
 def create_app():
     app = Flask(__name__)
     app = config(app)
+
+    # Initialize extensions
     db.init_app(app)
-    app.app_context().push()
-    db.create_all()
+    migrate.init_app(app, db)
     api.init_app(app)
+
+    with app.app_context():
+        # Create the database tables
+        db.create_all()
+
+    # Register routes
+    register_routes()
     return app
 
 

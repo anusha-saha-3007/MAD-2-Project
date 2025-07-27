@@ -1,11 +1,30 @@
-from flask_cors import CORS
+from dotenv import load_dotenv
+from os import getenv
+
+ENVS = {
+    'FLASK_DEBUG': None,
+    'FLASK_APP': None,
+    'SQLALCHEMY_DATABASE_URI': None,
+    'SQLALCHEMY_TRACK_MODIFICATIONS': None,
+    'SECRET_KEY': None,
+    'ADMIN_EMAIL': None,
+    'ADMIN_PASSWORD': None,
+    'API_TITLE': "Quiz API",
+    'API_VERSION': "1.0.0",
+    'OPENAPI_VERSION': "3.0.2",
+    'OPENAPI_URL_PREFIX': '/api',
+    'OPENAPI_SWAGGER_UI_PATH': '/swagger-ui',
+    'OPENAPI_SWAGGER_UI_URL': "https://cdn.jsdelivr.net/npm/swagger-ui-dist/",
+}
 
 
 def config(app):
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///quizmaster.db'
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['RESTX_MASK_SWAGGER'] = False
-    app.config['RESTX_JSON'] = {'indent': 4}
-    CORS(app)
+    load_dotenv()
+    for env in ENVS:
+        value = ENVS[env] or getenv(env)
+        if value is not None:
+            app.config[env] = value
+        else:
+            raise ValueError(f"Environment variable {env} is not set.")
 
     return app

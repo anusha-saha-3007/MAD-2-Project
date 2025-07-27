@@ -1,0 +1,33 @@
+import marshmallow as ma
+from .crud import generate_crud_routes
+from models import Chapter, Subject
+
+
+class ChapterSchema(ma.Schema):
+    id = ma.fields.Int(dump_only=True)
+    name = ma.fields.String(required=True)
+    description = ma.fields.String(required=True)
+    subject_id = ma.fields.Int(required=True)
+
+    @ma.validates('subject_id')
+    def validate_subject_id(self, value, **kwargs):
+        if not Subject.query.get(value):
+            raise ma.ValidationError(
+                f"Subject with id={value} does not exist.")
+
+    quizzes = ma.fields.Nested('QuizSchema', many=True, dump_only=True)
+
+
+class ChapterQuerySchema(ma.Schema):
+    name = ma.fields.String()
+    description = ma.fields.String()
+
+
+blp_chapter = generate_crud_routes(
+    name='chapters',
+    model=Chapter,
+    schema=ChapterSchema,
+    query_schema=ChapterQuerySchema,
+    url_prefix='/chapters',
+    description='Operations on Chapters'
+)
