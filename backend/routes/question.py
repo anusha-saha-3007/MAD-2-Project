@@ -1,6 +1,8 @@
 import marshmallow as ma
-from .crud import scaffold_admin_crud
+
 from models import Question, Quiz
+
+from .crud import scaffold_admin_crud
 
 
 class QuestionSchema(ma.Schema):
@@ -9,12 +11,12 @@ class QuestionSchema(ma.Schema):
     is_msq = ma.fields.Boolean(required=False)
 
     quiz_id = ma.fields.Int(required=True)
+    options = ma.fields.Nested("OptionSchema", many=True, dump_only=True)
 
-    @ma.validates('quiz_id')
+    @ma.validates("quiz_id")
     def validate_quiz_id(self, value, **kwargs):
         if not Quiz.query.get(value):
-            raise ma.ValidationError(
-                f"Quiz with id={value} does not exist.")
+            raise ma.ValidationError(f"Quiz with id={value} does not exist.")
 
 
 class QuestionQuerySchema(ma.Schema):
@@ -23,10 +25,10 @@ class QuestionQuerySchema(ma.Schema):
 
 
 blp_question = scaffold_admin_crud(
-    name='questions',
+    name="questions",
     model=Question,
     schema=QuestionSchema,
     query_schema=QuestionQuerySchema,
-    url_prefix='/questions',
-    description='Operations on Questions'
+    url_prefix="/questions",
+    description="Operations on Questions",
 )

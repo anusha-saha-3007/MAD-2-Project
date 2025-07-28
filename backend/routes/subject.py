@@ -1,7 +1,9 @@
 import marshmallow as ma
-from .crud import scaffold_admin_crud
-from .chapter import ChapterSchema
+
 from models import Subject
+
+from .chapter import ChapterSchema
+from .crud import scaffold_admin_crud
 
 
 class SubjectSchema(ma.Schema):
@@ -18,10 +20,10 @@ class SubjectQuerySchema(ma.Schema):
 
 
 blp_subject = scaffold_admin_crud(
-    name='subjects',
+    name="subjects",
     model=Subject,
     schema=SubjectSchema,
     query_schema=SubjectQuerySchema,
-    url_prefix='/subjects',
-    description='Operations on Subjects'
+    url_prefix="/subjects",
+    description="Operations on Subjects",
 )

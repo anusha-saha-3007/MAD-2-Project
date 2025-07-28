@@ -897,6 +897,39 @@
         "tags": [
           "auth"
         ]
+      },
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/auth/users": {
@@ -921,6 +954,66 @@
         },
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/submission/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Attempt"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Get all submissions by current user",
+        "tags": [
+          "attempt"
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_CONTENT"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Attempt"
+              }
+            }
+          }
+        },
+        "summary": "Create a new quiz attempt",
+        "tags": [
+          "attempt"
         ]
       }
     }
@@ -953,6 +1046,10 @@
     {
       "name": "auth",
       "description": "Authentication"
+    },
+    {
+      "name": "attempt",
+      "description": "Attempt Operations"
     }
   ],
   "openapi": "3.0.2",
@@ -1006,6 +1103,28 @@
           }
         }
       },
+      "Option": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "text": {
+            "type": "string"
+          },
+          "is_correct": {
+            "type": "boolean"
+          },
+          "question_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question_id",
+          "text"
+        ]
+      },
       "Question": {
         "type": "object",
         "properties": {
@@ -1021,6 +1140,13 @@
           },
           "quiz_id": {
             "type": "integer"
+          },
+          "options": {
+            "readOnly": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
           }
         },
         "required": [
@@ -1123,31 +1249,16 @@
           "name"
         ]
       },
-      "Option": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "readOnly": true
-          },
-          "text": {
-            "type": "string"
-          },
-          "is_correct": {
-            "type": "boolean"
-          },
-          "question_id": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "question_id",
-          "text"
-        ]
-      },
       "User": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
           "email": {
             "type": "string",
             "format": "email"
@@ -1157,13 +1268,22 @@
             "writeOnly": true
           },
           "role": {
+            "readOnly": true,
             "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "active": {
+            "type": "boolean",
             "readOnly": true
           }
         },
         "required": [
           "email",
-          "password"
+          "password",
+          "role"
         ]
       },
       "Token": {
@@ -1174,6 +1294,60 @@
             "readOnly": true
           }
         }
+      },
+      "Submission": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "attempt_id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "option_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "option_id"
+        ]
+      },
+      "Attempt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "user_id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "quiz_id": {
+            "type": "integer"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "score": {
+            "readOnly": true
+          },
+          "submissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Submission"
+            }
+          }
+        },
+        "required": [
+          "quiz_id",
+          "user_id"
+        ]
       }
     },
     "responses": {

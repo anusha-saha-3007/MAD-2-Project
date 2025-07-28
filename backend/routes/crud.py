@@ -1,8 +1,9 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint, abort
-from decorators import role_required
-from models import Role
+
+from decorators import role_required, auth_required
 from extensions import db
+from models import Role
 
 
 def scaffold_admin_crud(
@@ -11,28 +12,32 @@ def scaffold_admin_crud(
     schema,
     query_schema=None,
     url_prefix=None,
-    description=None
+    description=None,
 ):
     blp = Blueprint(
         name,
         name,
         url_prefix=url_prefix or f"/{name}",
-        description=description or f"{name} operations"
+        description=description or f"{name} operations",
     )
 
-    @blp.route('/')
+    @blp.route("/")
     class ListView(MethodView):
-        @role_required(Role.ADMIN)
+        @auth_required
         @blp.response(200, schema(many=True))
-        @blp.arguments(query_schema, location='query') \
-            if query_schema else (lambda f: f)
+        @(
+            blp.arguments(query_schema, location="query")
+            if query_schema
+            else (lambda f: f)
+        )
         def get(self, args=None):
             query = model.query
             if query_schema and args:
                 for key, value in args.items():
                     if isinstance(value, str) and value:
                         query = query.filter(
-                            getattr(model, key).ilike(f"%{value}%"))
+                            getattr(model, key).ilike(f"%{value}%")
+                        )
                     elif value is not None:
                         query = query.filter(getattr(model, key) == value)
             return query.all()
@@ -46,9 +51,9 @@ def scaffold_admin_crud(
             db.session.commit()
             return instance
 
-    @blp.route('/<int:item_id>')
+    @blp.route("/<int:item_id>")
     class DetailView(MethodView):
-        @role_required(Role.ADMIN)
+        @auth_required
         @blp.response(200, schema)
         def get(self, item_id):
             item = model.query.get(item_id)

@@ -1,7 +1,9 @@
-from extensions import db
-from werkzeug.security import generate_password_hash, check_password_hash
 import enum
 import uuid
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from extensions import db
 
 
 class Role(enum.Enum):
@@ -10,14 +12,17 @@ class Role(enum.Enum):
 
 
 class User(db.Model):
-    id = db.Column(db.String(32), primary_key=True,
-                   default=lambda: str(uuid.uuid4().hex))
+    id = db.Column(
+        db.String(32), primary_key=True, default=lambda: str(uuid.uuid4().hex)
+    )
+    name = db.Column(db.String(255), nullable=True)
     email = db.Column(db.String(255), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     active = db.Column(db.Boolean(), default=True)
 
-    role = db.Column(db.Enum(Role, name="role_enum"),
-                     nullable=False, default=Role.USER)
+    role = db.Column(
+        db.Enum(Role, name="role_enum"), nullable=False, default=Role.USER
+    )
 
     @property
     def password(self):
@@ -31,7 +36,7 @@ class User(db.Model):
         return check_password_hash(self.password_hash, password)
 
     attempts = db.relationship(
-        'Attempt', backref='user', lazy=True, cascade="all, delete-orphan"
+        "Attempt", backref="user", lazy=True, cascade="all, delete-orphan"
     )
 
 
@@ -41,40 +46,45 @@ class Subject(db.Model):
     description = db.Column(db.String(255))
 
     chapters = db.relationship(
-        'Chapter', backref='subject', lazy=True, cascade="all, delete-orphan")
+        "Chapter", backref="subject", lazy=True, cascade="all, delete-orphan"
+    )
 
 
 class Chapter(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    subject_id = db.Column(db.Integer, db.ForeignKey(
-        'subject.id'), nullable=False)
+    subject_id = db.Column(
+        db.Integer, db.ForeignKey("subject.id"), nullable=False
+    )
     name = db.Column(db.String(255), nullable=False)
     description = db.Column(db.String(255))
 
     quizzes = db.relationship(
-        'Quiz', backref='chapter', lazy=True, cascade="all, delete-orphan")
+        "Quiz", backref="chapter", lazy=True, cascade="all, delete-orphan"
+    )
 
 
 class Quiz(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    chapter_id = db.Column(db.Integer, db.ForeignKey(
-        'chapter.id'), nullable=False)
+    chapter_id = db.Column(
+        db.Integer, db.ForeignKey("chapter.id"), nullable=False
+    )
     name = db.Column(db.String(255), nullable=False)
     description = db.Column(db.String(255))
     date = db.Column(db.Date, nullable=False)
     duration = db.Column(db.Integer, nullable=False)  # Duration in minutes
 
     questions = db.relationship(
-        'Question', backref='quiz', lazy=True, cascade="all, delete-orphan")
+        "Question", backref="quiz", lazy=True, cascade="all, delete-orphan"
+    )
 
     attempts = db.relationship(
-        'Attempt', backref='quiz', lazy=True, cascade="all, delete-orphan"
+        "Attempt", backref="quiz", lazy=True, cascade="all, delete-orphan"
     )
 
 
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    quiz_id = db.Column(db.Integer, db.ForeignKey('quiz.id'), nullable=False)
+    quiz_id = db.Column(db.Integer, db.ForeignKey("quiz.id"), nullable=False)
     text = db.Column(db.String(255), nullable=False)
     is_msq = db.Column(db.Boolean, default=False)
     """
@@ -86,11 +96,12 @@ class Question(db.Model):
     """
 
     options = db.relationship(
-        'Option', backref='question', lazy=False, cascade="all, delete-orphan")
+        "Option", backref="question", lazy=False, cascade="all, delete-orphan"
+    )
 
     @property
     def answers(self):
-        return [option for option in self.options.all() if option.is_correct]
+        return [option for option in self.options if option.is_correct]
 
     @property
     def is_valid(self) -> bool:
@@ -121,33 +132,34 @@ class Question(db.Model):
 
 class Option(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    question_id = db.Column(db.Integer, db.ForeignKey(
-        'question.id'), nullable=False
+    question_id = db.Column(
+        db.Integer, db.ForeignKey("question.id"), nullable=False
     )
     text = db.Column(db.String(255), nullable=False)
     is_correct = db.Column(db.Boolean, default=False)
 
     submissions = db.relationship(
-        'Submission', backref='option', lazy=True, cascade="all, delete-orphan"
+        "Submission", backref="option", lazy=True, cascade="all, delete-orphan"
     )
 
     def __repr__(self):
-        return f'<Option {self.text}>'
+        return f"<Option {self.text}>"
 
 
 class Attempt(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    quiz_id = db.Column(db.Integer, db.ForeignKey('quiz.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    quiz_id = db.Column(db.Integer, db.ForeignKey("quiz.id"), nullable=False)
     timestamp = db.Column(db.DateTime, default=db.func.current_timestamp())
 
     submissions = db.relationship(
-        'Submission',
-        backref='attempt',
+        "Submission",
+        backref="attempt",
         lazy=True,
-        cascade="all, delete-orphan"
+        cascade="all, delete-orphan",
     )
 
+    @property
     def score(self) -> float:
         """
         Calculate the total score for this attempt.
@@ -173,7 +185,8 @@ class Attempt(db.Model):
         score = 0
         for question in self.quiz.questions:
             selected_options = [
-                submission.option for submission in self.submissions.all()
+                submission.option
+                for submission in self.submissions
                 if submission.option.question_id == question.id
             ]
             if selected_options:
@@ -183,7 +196,9 @@ class Attempt(db.Model):
 
 class Submission(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    attempt_id = db.Column(db.Integer, db.ForeignKey(
-        'attempt.id'), nullable=False)
-    option_id = db.Column(db.Integer, db.ForeignKey(
-        'option.id'), nullable=False)
+    attempt_id = db.Column(
+        db.Integer, db.ForeignKey("attempt.id"), nullable=False
+    )
+    option_id = db.Column(
+        db.Integer, db.ForeignKey("option.id"), nullable=False
+    )

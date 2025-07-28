@@ -1,6 +1,8 @@
 import marshmallow as ma
+
+from models import Option, Question
+
 from .crud import scaffold_admin_crud
-from models import Question, Option
 
 
 class OptionSchema(ma.Schema):
@@ -10,11 +12,12 @@ class OptionSchema(ma.Schema):
 
     question_id = ma.fields.Int(required=True)
 
-    @ma.validates('question_id')
+    @ma.validates("question_id")
     def validate_question_id(self, value, **kwargs):
         if not Question.query.get(value):
             raise ma.ValidationError(
-                f"Question with id={value} does not exist.")
+                f"Question with id={value} does not exist."
+            )
 
 
 class OptionQuerySchema(ma.Schema):
@@ -24,10 +27,10 @@ class OptionQuerySchema(ma.Schema):
 
 
 blp_option = scaffold_admin_crud(
-    name='options',
+    name="options",
     model=Option,
     schema=OptionSchema,
     query_schema=OptionQuerySchema,
-    url_prefix='/options',
-    description='Operations on Options'
+    url_prefix="/options",
+    description="Operations on Options",
 )

@@ -1,8 +1,10 @@
 from flask import Flask
-from extensions import db, migrate, api, jwt
+
 from config import config
+from extensions import api, db, jwt, migrate
 from routes import register_routes
 from scripts.create_superuser import create_superuser
+from sys import argv
 
 
 def create_app():
@@ -18,7 +20,8 @@ def create_app():
     with app.app_context():
         # Create the database tables
         db.create_all()
-        create_superuser()
+        if argv and len(argv) > 1 and argv[1] in ["create-superuser", "run"]:
+            create_superuser()
 
     # Register routes
     register_routes()

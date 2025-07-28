@@ -22,3 +22,6 @@ There are two flows for the application:
 - Option
 - Submission
 - Attempt
+
+The APIs are built using Flask-Smorest and documented with OpenAPI 3.0 in the
+[docs/openapi.json](docs/openapi.json) file.

@@ -14,3 +14,9 @@ db-upgrade:
 
 documentation:
 	@uv run flask openapi write --format=json docs/openapi.json
+
+format:
+	uv run ruff format .
+
+lint:
+	uv run ruff check --fix .

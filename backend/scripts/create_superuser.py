@@ -1,5 +1,5 @@
 from extensions import db
-from models import User, Role
+from models import Role, User
 
 
 def create_superuser():
