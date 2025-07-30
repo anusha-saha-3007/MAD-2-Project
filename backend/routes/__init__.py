@@ -1,12 +1,12 @@
 from extensions import api
 
+from .attempt import blp_attempt
 from .auth import blp_auth
 from .chapter import blp_chapter
 from .option import blp_option
 from .question import blp_question
 from .quiz import blp_quiz
 from .subject import blp_subject
-from .attempt import blp_attempt
 
 
 def register_routes():

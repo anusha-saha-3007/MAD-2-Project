@@ -11,14 +11,14 @@ class ChapterSchema(ma.Schema):
     description = ma.fields.String(required=True)
     subject_id = ma.fields.Int(required=True)
 
+    quizzes = ma.fields.Nested("QuizSchema", many=True, dump_only=True)
+
     @ma.validates("subject_id")
     def validate_subject_id(self, value, **kwargs):
         if not Subject.query.get(value):
             raise ma.ValidationError(
                 f"Subject with id={value} does not exist."
             )
-
-    quizzes = ma.fields.Nested("QuizSchema", many=True, dump_only=True)
 
 
 class ChapterQuerySchema(ma.Schema):

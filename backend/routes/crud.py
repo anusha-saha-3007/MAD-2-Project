@@ -1,7 +1,7 @@
 from flask.views import MethodView
 from flask_smorest import Blueprint, abort
 
-from decorators import role_required, auth_required
+from decorators import auth_required, role_required
 from extensions import db
 from models import Role
 

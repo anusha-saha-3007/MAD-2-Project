@@ -1,10 +1,10 @@
-from flask_jwt_extended import get_jwt_identity
 import marshmallow as ma
 from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity
 from flask_smorest import Blueprint, abort
 
-from extensions import db
 from decorators import role_required
+from extensions import db
 from models import Attempt, Option, Quiz, Role, Submission
 
 blp_attempt = Blueprint(

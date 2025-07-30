@@ -3,7 +3,7 @@ from flask.views import MethodView
 from flask_jwt_extended import create_access_token
 from flask_smorest import Blueprint, abort
 
-from decorators import role_required, auth_required
+from decorators import auth_required, role_required
 from extensions import db
 from models import Role, User
 from utils import get_user
@@ -18,12 +18,13 @@ class UserSchema(ma.Schema):
     name = ma.fields.String(required=False)
     email = ma.fields.Email(required=True)
     password = ma.fields.String(required=True, load_only=True)
-    role = ma.fields.Enum(Role, required=True, dump_only=True)
+    role = ma.fields.Enum(Role, dump_only=True)
     active = ma.fields.Boolean(dump_only=True)
 
 
 class TokenSchema(ma.Schema):
     access_token = ma.fields.String(dump_only=True)
+    user = ma.fields.Nested(UserSchema, dump_only=True)
 
 
 class UserQuerySchema(ma.Schema):
@@ -59,7 +60,8 @@ class Login(MethodView):
         ):
             abort(401, message="Invalid credentials")
         token = create_access_token(identity=user.id)
-        return {"access_token": token}
+        payload = {"access_token": token, "user": user}
+        return payload
 
 
 @blp_auth.route("/me")
@@ -74,12 +76,9 @@ class Profile(MethodView):
     @blp_auth.response(200, UserSchema)
     def put(self, user_data):
         user = get_user()
-        if "email" in user_data:
-            existing_user = User.query.filter_by(
-                email=user_data["email"]
-            ).first()
-            if existing_user and existing_user.id != user.id:
-                abort(400, message="Email already registered")
+        existing_user = User.query.filter_by(email=user_data["email"]).first()
+        if existing_user and existing_user.id != user.id:
+            abort(400, message="Email already registered")
 
         for key, value in user_data.items():
             setattr(user, key, value)

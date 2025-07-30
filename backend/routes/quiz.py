@@ -14,14 +14,14 @@ class QuizSchema(ma.Schema):
 
     chapter_id = ma.fields.Int(required=True)
 
+    questions = ma.fields.Nested("QuestionSchema", many=True, dump_only=True)
+
     @ma.validates("chapter_id")
     def validate_chapter_id(self, value, **kwargs):
         if not Chapter.query.get(value):
             raise ma.ValidationError(
                 f"Chapter with id={value} does not exist."
             )
-
-    questions = ma.fields.Nested("QuestionSchema", many=True, dump_only=True)
 
 
 class QuizQuerySchema(ma.Schema):

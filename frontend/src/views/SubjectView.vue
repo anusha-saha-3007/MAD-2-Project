@@ -1,121 +1,133 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import type { Subject } from '@/types/quiz'
-import { ref } from 'vue'
-import { apiClient } from '@/axios'
-const subjects = ref<Subject[]>([])
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import type { Chapter, Subject } from '@/types/api'
+import api from '@/services/interceptor'
 
-const addSubjectData = ref<Subject>({
-  name: '',
-  description: '',
-})
-const editSubjectData = ref<Subject>({
-  id: 0,
-  name: '',
-  description: '',
-})
+import AddChapter from '@/components/chapter/AddChapter.vue'
+import EditChapter from '@/components/chapter/EditChapter.vue'
+import DeleteChapter from '@/components/chapter/DeleteChapter.vue'
+
+const route = useRoute()
+const subjectId = Number(route.params.id)
+
+const subject = ref<Subject | null>(null)
+const chapters = ref<Chapter[]>([])
+
+const selectedChapter = ref<Chapter | null>(null)
+const addChapterModal = ref(false)
+const editChapterModal = ref(false)
+const deleteChapterModal = ref(false)
+
+const fetchSubject = async () => {
+  try {
+    const response = await api.get(`/subjects/${subjectId}`)
+    subject.value = response.data
+    chapters.value = response.data.chapters || []
+  } catch (error) {
+    console.error('Failed to fetch subject:', error)
+  }
+}
+
+const addChapter = () => {
+  addChapterModal.value = true
+}
+
+const viewChapter = (chapter: Chapter) => {
+  // Logic to view chapter details
+  console.log(`View chapter with ID: ${chapter.id}`)
+}
+
+const editChapter = (chapter: Chapter) => {
+  selectedChapter.value = chapter
+  editChapterModal.value = true
+}
+
+const deleteChapter = (chapter: Chapter) => {
+  selectedChapter.value = chapter
+  deleteChapterModal.value = true
+}
+
+const onChapterAdded = (chapter: Chapter) => {
+  chapters.value.push(chapter)
+  addChapterModal.value = false
+}
+
+const onChapterEdited = (chapter: Chapter) => {
+  chapters.value = chapters.value.map((c) =>
+    c.id === chapter.id ? chapter : c,
+  )
+  editChapterModal.value = false
+}
+
+const onChapterDeleted = () => {
+  if (selectedChapter.value) {
+    chapters.value = chapters.value.filter(
+      (c) => c.id !== selectedChapter.value!.id,
+    )
+    selectedChapter.value = null
+  }
+  deleteChapterModal.value = false
+}
 
 onMounted(() => {
-  apiClient
-    .get('/subjects/')
-    .then((response) => {
-      subjects.value = response.data
-    })
-    .catch((error) => {
-      console.error('Error fetching subjects:', error)
-    })
+  fetchSubject()
 })
-
-const addSubject = () => {
-  if (!addSubjectData.value.name || !addSubjectData.value.description) {
-    return
-  }
-  apiClient
-    .post('/subjects/', addSubjectData.value)
-    .then((response) => {
-      subjects.value.push(response.data)
-      addSubjectData.value.name = ''
-      addSubjectData.value.description = ''
-    })
-    .catch((error) => {
-      console.error('Error adding subject:', error)
-    })
-}
-
-const deleteSubject = (id: number) => {
-  apiClient
-    .delete(`/subjects/${id}`)
-    .then(() => {
-      subjects.value = subjects.value.filter((subject) => subject.id !== id)
-    })
-    .catch((error) => {
-      console.error('Error deleting subject:', error)
-    })
-}
-const startEditSubject = (subject: Subject) => {
-  editSubjectData.value = { ...subject }
-}
-const saveEditSubject = () => {
-  if (!editSubjectData.value.name || !editSubjectData.value.description) {
-    return
-  }
-  apiClient
-    .put(`/subjects/${editSubjectData.value.id}`, editSubjectData.value)
-    .then((response) => {
-      const index = subjects.value.findIndex((subject) => subject.id === response.data.id)
-      if (index !== -1) {
-        subjects.value[index] = response.data
-      }
-      editSubjectData.value.name = ''
-      editSubjectData.value.description = ''
-    })
-    .catch((error) => {
-      console.error('Error updating subject:', error)
-    })
-}
 </script>
 
 <template>
-  <div>
-    <div class="subjects">
-      <h2>Subjects</h2>
-      <ul>
-        <li v-for="subject in subjects" :key="subject.id">
-          <h3>{{ subject.name }}</h3>
-          <p>{{ subject.description }}</p>
-          <button @click="deleteSubject(subject.id)">Delete</button>
-          <button @click="startEditSubject(subject)">Edit</button>
-          <router-link :to="{ name: 'ChapterView', params: { subjectId: subject.id } }">
-            <button>View</button>
-          </router-link>
-        </li>
-      </ul>
-    </div>
-    <div class="addsubject">
-      <h2>Add Subject</h2>
-      <form @submit.prevent="addSubject">
-        <input type="text" v-model="addSubjectData.name" placeholder="Subject Title" required />
-        <textarea
-          v-model="addSubjectData.description"
-          placeholder="Subject Description"
-          required
-        ></textarea>
-        <button type="submit">Add Subject</button>
-      </form>
-    </div>
-    <div class="editsubject">
-      <h2>Edit Subject</h2>
-      <form @submit.prevent="saveEditSubject">
-        <input type="text" v-model="editSubjectData.name" placeholder="Subject Title" required />
-        <textarea
-          v-model="editSubjectData.description"
-          placeholder="Subject Description"
-          required
-        ></textarea>
-        <button type="submit">Save Changes</button>
-      </form>
-    </div>
+  <div v-if="subject">
+    <h1>{{ subject.name }} - Chapters</h1>
+    <p>{{ subject.description }}</p>
+    <button @click="addChapter">Add Chapter</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Quizzes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="chapter in chapters" :key="chapter.id">
+          <td>{{ chapter.id }}</td>
+          <td>{{ chapter.name }}</td>
+          <td>{{ chapter.description }}</td>
+          <td>{{ chapter.quizzes.length }}</td>
+          <td>
+            <button @click="viewChapter(chapter)">View</button>
+            <button @click="editChapter(chapter)">Edit</button>
+            <button @click="deleteChapter(chapter)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <AddChapter
+      v-if="addChapterModal"
+      :subject="subject"
+      @close="addChapterModal = false"
+      @added="onChapterAdded"
+    />
+    <EditChapter
+      v-if="editChapterModal && selectedChapter"
+      :chapter="selectedChapter"
+      @close="editChapterModal = false"
+      @edited="onChapterEdited"
+    />
+    <DeleteChapter
+      v-if="deleteChapterModal && selectedChapter"
+      :chapter="selectedChapter"
+      @close="deleteChapterModal = false"
+      @deleted="onChapterDeleted"
+    />
+  </div>
+  <div v-else>
+    <p>Loading subject...</p>
   </div>
 </template>
 
-<style></style>
+<style scoped></style>

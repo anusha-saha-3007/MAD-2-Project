@@ -1,4 +1,4 @@
-# frontend
+# Quiz Master Application
 
 This template should help get you started developing with Vue 3 in Vite.
 
@@ -17,23 +17,23 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 ## Project Setup
 
 ```sh
-npm install
+make install
 ```
 
 ### Compile and Hot-Reload for Development
 
 ```sh
-npm run dev
+make run
 ```
 
 ### Type-Check, Compile and Minify for Production
 
 ```sh
-npm run build
+make build
 ```
 
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
-npm run lint
+make lint
 ```

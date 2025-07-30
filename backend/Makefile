@@ -1,4 +1,4 @@
-PHONY: run
+PHONY: run db-init db-migrate db-upgrade documentation format lint check
 
 run:
 	@uv run flask run
@@ -20,3 +20,5 @@ format:
 
 lint:
 	uv run ruff check --fix .
+
+check: format lint

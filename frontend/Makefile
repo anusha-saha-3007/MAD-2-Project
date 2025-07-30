@@ -1,18 +1,17 @@
 install:
-	rm -rf node_modules
-	npm install
-
-run:
-	npm run dev
-
-build:
-	npm run build
-
-type-check:
-	npm run type-check
-
-lint:
-	npm run lint
+	bun install
 
 format:
-	npm run format
+	bun format
+
+lint:
+	bun lint
+
+type-check:
+	bun type-check
+
+run:
+	bun dev
+
+build:
+	bun build
