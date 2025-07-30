@@ -101,6 +101,7 @@ class Question(db.Model):
 
     @property
     def answers(self):
+        # type: ignore
         return [option for option in self.options if option.is_correct]
 
     @property
@@ -183,10 +184,10 @@ class Attempt(db.Model):
         """
 
         score = 0
-        for question in self.quiz.questions:
+        for question in self.quiz.questions:  # type: ignore
             selected_options = [
                 submission.option
-                for submission in self.submissions
+                for submission in self.submissions  # type: ignore
                 if submission.option.question_id == question.id
             ]
             if selected_options:

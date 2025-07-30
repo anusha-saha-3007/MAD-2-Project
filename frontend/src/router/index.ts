@@ -30,13 +30,25 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/admin',
     name: 'admin',
-    component: () => import('@/views/AdminView.vue'),
+    component: () => import('@/views/admin/AdminView.vue'),
     meta: { ..._admin },
   },
   {
     path: '/subject/:id',
     name: 'subject',
-    component: () => import('@/views/SubjectView.vue'),
+    component: () => import('@/views/admin/SubjectView.vue'),
+    props: true,
+  },
+  {
+    path: '/chapter/:id',
+    name: 'chapter',
+    component: () => import('@/views/admin/ChapterView.vue'),
+    props: true,
+  },
+  {
+    path: '/quiz/:id',
+    name: 'quiz',
+    component: () => import('@/views/admin/QuizView.vue'),
     props: true,
   },
 ]

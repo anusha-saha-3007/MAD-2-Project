@@ -38,6 +38,9 @@ const submit = async () => {
       emit('added', chapter)
       emit('close')
     })
+    .catch((error) => {
+      console.error('Failed to add chapter:', error?.response?.data)
+    })
 }
 </script>
 

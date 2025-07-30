@@ -33,11 +33,6 @@ const addChapter = () => {
   addChapterModal.value = true
 }
 
-const viewChapter = (chapter: Chapter) => {
-  // Logic to view chapter details
-  console.log(`View chapter with ID: ${chapter.id}`)
-}
-
 const editChapter = (chapter: Chapter) => {
   selectedChapter.value = chapter
   editChapterModal.value = true
@@ -77,11 +72,12 @@ onMounted(() => {
 
 <template>
   <div v-if="subject">
+    <RouterLink :to="{ name: 'admin' }"> Back to Subjects </RouterLink>
     <h1>{{ subject.name }} - Chapters</h1>
     <p>{{ subject.description }}</p>
     <button @click="addChapter">Add Chapter</button>
 
-    <table>
+    <table v-if="chapters.length > 0">
       <thead>
         <tr>
           <th>ID</th>
@@ -98,7 +94,9 @@ onMounted(() => {
           <td>{{ chapter.description }}</td>
           <td>{{ chapter.quizzes.length }}</td>
           <td>
-            <button @click="viewChapter(chapter)">View</button>
+            <RouterLink :to="{ name: 'chapter', params: { id: chapter.id } }">
+              View
+            </RouterLink>
             <button @click="editChapter(chapter)">Edit</button>
             <button @click="deleteChapter(chapter)">Delete</button>
           </td>
@@ -126,7 +124,7 @@ onMounted(() => {
     />
   </div>
   <div v-else>
-    <p>Loading subject...</p>
+    <p>Loading Subject...</p>
   </div>
 </template>
 

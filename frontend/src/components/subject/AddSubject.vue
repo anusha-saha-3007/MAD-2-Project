@@ -33,6 +33,9 @@ const submit = async () => {
       emit('added', subject)
       emit('close')
     })
+    .catch((error) => {
+      console.error('Failed to add subject:', error?.response?.data)
+    })
 }
 </script>
 
