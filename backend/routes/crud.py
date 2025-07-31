@@ -2,7 +2,7 @@ from flask.views import MethodView
 from flask_smorest import Blueprint, abort
 
 from decorators import auth_required, role_required
-from extensions import db
+from extensions import cache, db
 from models import Role
 
 
@@ -24,6 +24,7 @@ def scaffold_admin_crud(
     @blp.route("/")
     class ListView(MethodView):
         @auth_required
+        @cache.cached(timeout=10, query_string=True)
         @blp.response(200, schema(many=True))
         @(
             blp.arguments(query_schema, location="query")
@@ -49,6 +50,7 @@ def scaffold_admin_crud(
             instance = model(**data)
             db.session.add(instance)
             db.session.commit()
+            cache.clear()
             return instance
 
     @blp.route("/<int:item_id>")
@@ -71,6 +73,7 @@ def scaffold_admin_crud(
             for key, value in data.items():
                 setattr(item, key, value)
             db.session.commit()
+            cache.clear()
             return item
 
         @role_required(Role.ADMIN)
@@ -81,5 +84,6 @@ def scaffold_admin_crud(
                 abort(404, message=f"{name.capitalize()} not found")
             db.session.delete(item)
             db.session.commit()
+            cache.clear()
 
     return blp

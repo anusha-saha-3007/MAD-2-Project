@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly Report</title>
+</head>
+<body>
+  <h1>Monthly Report</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>Quiz Title</th>
+        <th>Chapter</th>
+        <th>Date</th>
+        <th>Score</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for attempt in attempts %}
+      <tr>
+        <td>{{ attempt.quiz.title }}</td>
+        <td>{{ attempt.quiz.chapter.name }}</td>
+        <td>{{ attempt.timestamp }}</td>
+        <td>{{ attempt.score }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

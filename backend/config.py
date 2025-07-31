@@ -19,6 +19,17 @@ ENVS = {
     "OPENAPI_SWAGGER_UI_URL": "https://cdn.jsdelivr.net/npm/swagger-ui-dist/",
     "JWT_SECRET_KEY": None,
     "JWT_ACCESS_TOKEN_EXPIRES": timedelta(hours=1),
+    "CACHE_TYPE": "RedisCache",
+    "CACHE_REDIS_HOST": "localhost",
+    "CACHE_REDIS_PORT": 6379,
+    "CACHE_REDIS_DB": 1,
+    "CELERY_BROKER_URL": "redis://localhost:6379/4",
+    "CELERY_RESULT_BACKEND": "redis://localhost:6379/5",
+    "REDIS_URL": "redis://localhost:6379/6",
+    "SMTP_SERVER_HOST": "localhost",
+    "SMTP_SERVER_PORT": 1025,
+    "SMTP_SERVER_EMAIL": "admin@localhost",
+    "SMTP_SERVER_PASSWORD": "pasword",
 }
 
 

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Report</title>
+  </head>
+  <body>
+    There are newly released quizzes today! Check them out by logging in.
+    <ul>
+      {% for quiz in quizzes %}
+      <li>{{ quiz.name }} ({{ quiz.chapter.name }}) - {{ quiz.date }}</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>
