@@ -2,9 +2,9 @@
 import { onMounted, ref } from 'vue'
 import type { Subject } from '@/types/api'
 import api from '@/services/interceptor'
-import AddSubject from '@/components/subject/AddSubject.vue'
-import DeleteSubject from '@/components/subject/DeleteSubject.vue'
-import EditSubject from '@/components/subject/EditSubject.vue'
+import AddSubject from '@/components/admin/subject/AddSubject.vue'
+import DeleteSubject from '@/components/admin/subject/DeleteSubject.vue'
+import EditSubject from '@/components/admin/subject/EditSubject.vue'
 
 const subjects = ref<Subject[]>([])
 const subjectSelected = ref<Subject | null>(null)

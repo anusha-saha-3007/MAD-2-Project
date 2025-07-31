@@ -4,9 +4,9 @@ import { useRoute } from 'vue-router'
 import type { Chapter, Subject } from '@/types/api'
 import api from '@/services/interceptor'
 
-import AddChapter from '@/components/chapter/AddChapter.vue'
-import EditChapter from '@/components/chapter/EditChapter.vue'
-import DeleteChapter from '@/components/chapter/DeleteChapter.vue'
+import AddChapter from '@/components/admin/chapter/AddChapter.vue'
+import EditChapter from '@/components/admin/chapter/EditChapter.vue'
+import DeleteChapter from '@/components/admin/chapter/DeleteChapter.vue'
 
 const route = useRoute()
 const subjectId = Number(route.params.id)

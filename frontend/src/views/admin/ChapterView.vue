@@ -4,9 +4,9 @@ import { useRoute } from 'vue-router'
 import type { Chapter, Quiz } from '@/types/api'
 import api from '@/services/interceptor'
 
-import AddQuiz from '@/components/quiz/AddQuiz.vue'
-import EditQuiz from '@/components/quiz/EditQuiz.vue'
-import DeleteQuiz from '@/components/quiz/DeleteQuiz.vue'
+import AddQuiz from '@/components/admin/quiz/AddQuiz.vue'
+import EditQuiz from '@/components/admin/quiz/EditQuiz.vue'
+import DeleteQuiz from '@/components/admin/quiz/DeleteQuiz.vue'
 
 const route = useRoute()
 const chapterId = Number(route.params.id)

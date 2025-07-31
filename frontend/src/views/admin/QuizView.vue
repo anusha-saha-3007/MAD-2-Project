@@ -4,10 +4,10 @@ import { useRoute } from 'vue-router'
 import type { Quiz, Question } from '@/types/api'
 import api from '@/services/interceptor'
 
-import AddQuestion from '@/components/question/AddQuestion.vue'
-import EditQuestion from '@/components/question/EditQuestion.vue'
-import DeleteQuestion from '@/components/question/DeleteQuestion.vue'
-import ListOptions from '@/components/option/ListOptions.vue'
+import AddQuestion from '@/components/admin/question/AddQuestion.vue'
+import EditQuestion from '@/components/admin/question/EditQuestion.vue'
+import DeleteQuestion from '@/components/admin/question/DeleteQuestion.vue'
+import ListOptions from '@/components/admin/option/ListOptions.vue'
 
 const route = useRoute()
 const quizId = Number(route.params.id)

@@ -38,7 +38,7 @@ onMounted(() => {
   options.value = props.question.options.map((opt: Option) => ({
     id: opt.id,
     text: opt.text,
-    is_correct: false,
+    is_correct: opt.is_correct,
     existing: true,
     markedForDelete: false,
   }))
@@ -134,9 +134,7 @@ const submit = async () => {
           <input
             v-model="option.is_correct"
             :disabled="option.markedForDelete"
-            :type="isMsq ? 'checkbox' : 'radio'"
-            :name="isMsq ? option.text : 'correct-option'"
-            :checked="option.is_correct"
+            type="checkbox"
           />
         </label>
 

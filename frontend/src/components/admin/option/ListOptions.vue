@@ -3,7 +3,7 @@ import checkmark from '@/assets/svg/checkmark.svg'
 import { defineProps } from 'vue'
 import type { Question } from '@/types/api'
 
-const props = defineProps<{
+defineProps<{
   question: Question
 }>()
 </script>

@@ -42,7 +42,7 @@ const submit = async () => {
     })
     .then((response) => {
       const question: Question = response.data
-      let promises: Promise<void>[] = []
+      const promises: Promise<void>[] = []
       for (const option of options.value) {
         promises.push(
           api.post('/options/', {
@@ -109,11 +109,7 @@ const removeOption = (id: number) => {
         </label>
         <label>
           Is Correct
-          <input
-            v-model="option.is_correct"
-            :type="isMsq ? 'checkbox' : 'radio'"
-            :name="isMsq ? option.text.replace(' ', '-') : 'correct-option'"
-          />
+          <input v-model="option.is_correct" type="checkbox" />
         </label>
         <button type="button" @click="removeOption(option.id)">Remove</button>
       </div>
