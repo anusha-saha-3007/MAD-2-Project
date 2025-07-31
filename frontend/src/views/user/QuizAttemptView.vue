@@ -3,7 +3,7 @@ import router from '@/router'
 import api from '@/services/interceptor'
 import type { Option, Question, Quiz } from '@/types/api'
 import { isQuizValid } from '@/utils/quiz'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
@@ -12,9 +12,24 @@ const quizId = route.params.id
 const quiz = ref<Quiz | null>(null)
 const questions = ref<QuestionAttempt[]>([])
 
+const secondsLeft = ref(0)
+const timeLeft = computed(() => {
+  const minutes = Math.floor(secondsLeft.value / 60)
+  const seconds = secondsLeft.value % 60
+  return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`
+})
+const over = computed(() => secondsLeft.value <= 0)
+
+setInterval(() => {
+  if (secondsLeft.value > 0) {
+    secondsLeft.value -= 1
+  }
+}, 1000)
+
 const fetchQuiz = async () => {
   const response = await api.get(`/quizzes/${quizId}`)
   quiz.value = (await response.data) as Quiz
+  secondsLeft.value = quiz.value.duration * 60
   for (const question of quiz.value.questions) {
     const options: OptionAttempt[] = question.options.map((option) => ({
       ...option,
@@ -82,6 +97,10 @@ onMounted(() => {
     <p>Duration: {{ quiz.duration }} minutes</p>
     <hr />
     <div v-if="isQuizValid(quiz)" class="questions">
+      <div class="time-left">
+        <p>Time Left: {{ timeLeft }}</p>
+      </div>
+      <hr />
       <h2>Questions</h2>
       <div v-for="question in questions" :key="question.id" class="question">
         <h3>{{ question.text }}</h3>
@@ -95,15 +114,18 @@ onMounted(() => {
               <input
                 :type="question.is_msq ? 'checkbox' : 'radio'"
                 :checked="option.is_selected"
+                :disabled="over"
                 @click="selectOption(question, option)"
               />
               {{ option.text }}
             </label>
           </div>
-          <button @click="deselectOptions(question)">Deselect All</button>
+          <button :disabled="over" @click="deselectOptions(question)">
+            Deselect All
+          </button>
         </div>
       </div>
-      <button @click="submitQuiz(quiz)">Submit Quiz</button>
+      <button :disabled="over" @click="submitQuiz(quiz)">Submit Quiz</button>
     </div>
     <div v-else>The quiz is not available to be taken today.</div>
   </div>
