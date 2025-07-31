@@ -56,3 +56,23 @@ export type Option = {
   is_correct: boolean
   question_id: number
 }
+
+type ISODateTime =
+  `${number}-${number}-${number}T${number}:${number}:${number}Z` & {
+    __brand: 'ISODateTime'
+  }
+
+export type Attempt = {
+  id: number
+  user_id: string
+  quiz_id: number
+  timestamp: ISODateTime
+  score: number
+  submissions: Submission[]
+}
+
+export type Submission = {
+  id: number
+  attempt_id: number
+  option_id: number
+}
