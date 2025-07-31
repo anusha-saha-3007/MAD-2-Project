@@ -17,6 +17,7 @@ const logout = () => {
       <RouterLink to="/login">Login</RouterLink>
       <RouterLink to="/admin">Admin</RouterLink>
       <RouterLink to="/attempts">Attempts</RouterLink>
+      <RouterLink to="/search">Search</RouterLink>
       <a @click="logout">Logout</a>
     </nav>
   </header>

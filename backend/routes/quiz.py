@@ -28,6 +28,7 @@ class QuizQuerySchema(ma.Schema):
     name = ma.fields.String()
     description = ma.fields.String()
     date = ma.fields.Date()
+    chapter_id = ma.fields.Int()
 
 
 blp_quiz = scaffold_admin_crud(

@@ -22,6 +22,7 @@ class QuestionSchema(ma.Schema):
 class QuestionQuerySchema(ma.Schema):
     text = ma.fields.String()
     is_msq = ma.fields.Boolean()
+    quiz_id = ma.fields.Int()
 
 
 blp_question = scaffold_admin_crud(

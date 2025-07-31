@@ -24,6 +24,7 @@ class ChapterSchema(ma.Schema):
 class ChapterQuerySchema(ma.Schema):
     name = ma.fields.String()
     description = ma.fields.String()
+    subject_id = ma.fields.Int()
 
 
 blp_chapter = scaffold_admin_crud(

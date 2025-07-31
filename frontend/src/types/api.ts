@@ -1,3 +1,5 @@
+import type { ISODate, ISODateTime, Minutes } from './generic'
+
 export type Role = 'USER' | 'ADMIN'
 
 export type User = {
@@ -28,10 +30,6 @@ export type Chapter = {
   quizzes: Quiz[]
 }
 
-type Minutes = number & { __brand: 'Minutes' }
-
-type ISODate = `${number}-${number}-${number}` & { __brand: 'ISODate' }
-
 export type Quiz = {
   id: number
   name: string
@@ -56,11 +54,6 @@ export type Option = {
   is_correct: boolean
   question_id: number
 }
-
-type ISODateTime =
-  `${number}-${number}-${number}T${number}:${number}:${number}Z` & {
-    __brand: 'ISODateTime'
-  }
 
 export type Attempt = {
   id: number

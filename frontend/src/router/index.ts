@@ -31,6 +31,12 @@ const userRoutes: RouteRecordRaw[] = [
     meta: { ..._auth },
   },
   {
+    path: '/search',
+    name: 'search',
+    component: () => import('@/views/user/SearchView.vue'),
+    meta: { ..._auth },
+  },
+  {
     path: '/quiz/:id/attempt',
     name: 'quiz-attempt',
     component: () => import('@/views/user/QuizAttemptView.vue'),
